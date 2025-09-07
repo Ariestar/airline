@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>贵重物品</title>
+		<link rel="stylesheet" href="form.css" />
+	</head>
+	<body>
+		<form method="POST" class="form-group">
+			<h1>普通货物运送表单</h1>
+			<h2>发件人信息</h2>
+			<section>
+				<label for="sender_name">姓名：</label>
+				<input type="text" id="sender_name" name="sender_name" required />
+			</section>
+			<section>
+				<label for="sender_company">公司名称：</label>
+				<input type="text" id="sender_company" name="sender_company" />
+			</section>
+			<section>
+				<label for="sender_phone">联系电话：</label>
+				<input type="tel" id="sender_phone" name="sender_phone" required />
+			</section>
+			<section>
+				<label for="sender_address">发件地址：</label>
+				<input type="text" id="sender_address" name="sender_address" />
+			</section>
+
+			<h2>收件人信息</h2>
+			<section>
+				<label for="recipient_phone">联系电话：</label>
+				<input type="tel" id="recipient_phone" name="recipient_phone" />
+			</section>
+			<section>
+				<label for="recipient_address">收件地址：</label>
+				<input
+					type="text"
+					id="recipient_address"
+					name="recipient_address"
+				
+				/>
+			</section>
+
+			<h2>货物信息</h2>
+			<section>
+				<label for="item_description">货物描述：</label>
+				<textarea id="item_description" name="item_description" required></textarea>
+			</section>
+			<section>
+				<label for="item_quantity">货物数量：</label>
+				<input type="number" id="item_quantity" name="item_quantity" required />
+			</section>
+			<section>
+				<label for="item_weight">货物重量：</label>
+				<input type="text" id="item_weight" name="item_weight" required />
+			</section>
+
+			<h2>特殊要求/备注</h2>
+			<section>
+				<textarea id="special_requests" name="special_requests" required></textarea>
+			</section>
+
+			<h2>配送方式</h2>
+			只能航运<br />
+
+			<input type="submit" class="submit-button" value="提交" />
+		</form>
+	</body>
+	<script type="module">
+		import { fetch_data } from "../tool.js";
+		let form = document.querySelector("form");
+		fetch_data(form, "/service/post/", "POST");
+	</script>
+</html>

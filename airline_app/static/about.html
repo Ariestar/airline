@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="initial-scale=1.0, user-scalable=no" />
+		<title>关于我们</title>
+		<link rel="stylesheet" href="/static/content.css" />
+		<style>
+			/* 添加样式以使地图居中显示 */
+			.map-container {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				height: 400px;
+				margin-top: 20px;
+			}
+		</style>
+	</head>
+	<body>
+		<main class="wrapper">
+			<section class="content">
+				<h1>关于我们</h1>
+				<p>
+					胜捷飞航空物流有限公司是位于武汉市天河机场的一家致力于航空货运的物流服务公司。我们全国各地支持全天候发货，稳定、快速、安全是我们的承诺。
+				</p>
+			</section>
+		</main>
+
+		<!-- 添加地图容器 -->
+		<div id="mapContainer" class="map-container"></div>
+		<section class="map_info"></section>
+
+		<script type="text/javascript">
+			// 初始化地图
+
+			(function loadScript() {
+				var script = document.createElement("script");
+				script.src =
+					"https://api.map.baidu.com/api?v=2.0&type=webgl&ak=jf5FsQd5GCoUa8Z7UX7alTZ4FXWVnHGO&callback=initialize";
+				document.body.appendChild(script);
+			})();
+
+			var map_info = document.querySelector(".map_info");
+
+			function initialize() {
+				var map = new BMapGL.Map("mapContainer");
+				var address = [114.232397, 30.791731];
+				var point = new BMapGL.Point(address[0], address[1]); // 设置地图中心点坐标
+				map.centerAndZoom(point, 15); // 设置地图缩放级别
+				map.enableScrollWheelZoom(); // 启用地图滚轮缩放
+				map.setHeading(64.5);
+				map.setTilt(73);
+
+				var scaleCtrl = new BMapGL.ScaleControl(); // 添加比例尺控件
+				var zoomCtrl = new BMapGL.ZoomControl();
+				var navi3DCtrl = new BMapGL.NavigationControl3D(); // 添加3D控件
+				var marker = new BMapGL.Marker(point); // 添加标记
+
+				map.addOverlay(marker);
+				map.addControl(scaleCtrl);
+				map.addControl(zoomCtrl);
+				map.addControl(navi3DCtrl);
+
+				// // 创建定位控件
+				// var locationControl = new BMapGL.LocationControl({
+				// 	// 控件的停靠位置（可选，默认左上角）
+				// 	anchor: BMAP_ANCHOR_TOP_RIGHT,
+				// 	// 控件基于停靠位置的偏移量（可选）
+				// 	offset: new BMapGL.Size(20, 20),
+				// });
+
+				// // 添加定位事件
+				// locationControl.addEventListener("locationSuccess", function (e) {
+				// 	var currentAddress = "";
+				// 	currentAddress += e.addressComponent?.province;
+				// 	currentAddress += e.addressComponent?.city;
+				// 	currentAddress += e.addressComponent?.district;
+				// 	currentAddress += e.addressComponent?.street;
+				// 	currentAddress += e.addressComponent?.streetNumber;
+				// 	console.log(currentAddress);
+				// 	currentAddress.textContent = currentAddress;
+				// });
+				// locationControl.addEventListener("locationError", function (e) {
+				// 	currentAddress.textContent = e;
+				// });
+
+				var geolocation = new BMapGL.Geolocation();
+				geolocation.getCurrentPosition(function (currentAddress) {
+					if (this.getStatus() == BMAP_STATUS_SUCCESS) {
+						map_info.textContent =
+							"您的位置：" +
+							currentAddress.point.lng +
+							"," +
+							currentAddress.point.lat;
+					} else {
+						map_info.textContent = "查询当前位置失败" + this.getStatus();
+					}
+
+					var driving = new BMapGL.DrivingRoute(map, {
+						renderOptions: {
+							map: map,
+							autoViewport: true,
+							panel: "results",
+						},
+					});
+					var walking = new BMapGL.WalkingRoute(map, {
+						renderOptions: {
+							map: map,
+							autoViewport: true,
+						},
+					});
+
+					var searchCompvare = function (results) {
+						if (transit.getStatus() != BMAP_STATUS_SUCCESS) {
+							return;
+						}
+						var plan = results.getPlan(0);
+						output += plan.getDuration(true) + "\n"; //获取时间
+						output += "总路程为：";
+						output += plan.getDistance(true) + "\n"; //获取距离
+					};
+					var transit = new BMapGL.TransitRoute(map, {
+						renderOptions: {
+							map: map,
+							autoViewport: true,
+							onSearchCompvare: searchCompvare,
+							onPolylinesSet: function () {
+								setTimeout(function () {
+									console.log(output);
+									map_info.innerHTML += "<br>" + output;
+								}, "500");
+							},
+						},
+					});
+					var start = new BMapGL.Point(
+						currentAddress.point.lng,
+						currentAddress.point.lat
+					);
+					var end = new BMapGL.Point(address[0], address[1]);
+					driving.search(start, end);
+					walking.search(start, end);
+					transit.search(start, end);
+				});
+			}
+		</script>
+	</body>
+</html>

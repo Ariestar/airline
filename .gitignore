@@ -1,0 +1,6 @@
+# Python 虚拟环境
+env/
+
+# SQLite 数据库文件
+db.sqlite3
+
